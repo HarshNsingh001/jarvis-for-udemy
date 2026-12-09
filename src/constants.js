@@ -32,7 +32,6 @@
     autoCompleteArticles: true,
     skipCompleted: false,
     showHud: true,
-    debugMode: false,
     stats: { ...ns.DEFAULT_STATS },
     lastStatus: "Paused"
   };

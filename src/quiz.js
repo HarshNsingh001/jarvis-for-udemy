@@ -536,17 +536,7 @@
       }
 
       if (now - st.itemEnteredAt > 4000) {
-        if (ns.settings.debugMode) {
-          const docs = ns.getQuizDocuments();
-          const deepBtns = docs.flatMap((d) => ns.queryAllDeep(d, "button, a, [role='button']"));
-          const deepRadios = docs.flatMap((d) =>
-            ns.queryAllDeep(d, 'input[type="radio"]').filter((i) => !ns.isInsideSidebarOrHud(i))
-          );
-          const diag = extractQuizQuestion.lastDiag || "";
-          ns.updateStatus(`Wait quiz UI (b:${deepBtns.length} r:${deepRadios.length} ${diag})`);
-        } else {
-          ns.updateStatus("Waiting for quiz UI...");
-        }
+        ns.updateStatus("Waiting for quiz UI...");
       } else {
         ns.updateStatus("Loading quiz...");
       }

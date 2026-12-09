@@ -27,7 +27,6 @@ const DEFAULT_SETTINGS = {
   autoCompleteArticles: true,
   skipCompleted: false,
   showHud: true,
-  debugMode: false,
   stats: { ...DEFAULT_STATS },
   lastStatus: "Paused"
 };
@@ -53,7 +52,6 @@ const els = {
   skipLab: document.getElementById("skipLab"),
   skipCompleted: document.getElementById("skipCompleted"),
   showHud: document.getElementById("showHud"),
-  debugMode: document.getElementById("debugMode"),
   lastAction: document.getElementById("lastAction"),
   resetDefaultsBtn: document.getElementById("resetDefaultsBtn")
 };
@@ -93,7 +91,6 @@ function render(state) {
   els.skipLab.checked = state.skipLab !== false;
   els.skipCompleted.checked = Boolean(state.skipCompleted);
   els.showHud.checked = state.showHud !== false;
-  els.debugMode.checked = Boolean(state.debugMode);
   els.lastAction.textContent =
     state.lastStatus || (enabled ? "Monitoring Udemy page..." : "Open a Udemy course lecture to begin.");
 }
@@ -241,4 +238,3 @@ els.skipCompleted.addEventListener("change", () =>
   saveSettings({ skipCompleted: els.skipCompleted.checked })
 );
 els.showHud.addEventListener("change", () => saveSettings({ showHud: els.showHud.checked }));
-els.debugMode.addEventListener("change", () => saveSettings({ debugMode: els.debugMode.checked }));
