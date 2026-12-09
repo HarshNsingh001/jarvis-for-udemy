@@ -4,7 +4,10 @@
   const ns = globalThis.__JarvisUdemy;
 
   ns.getActiveVideo = function getActiveVideo() {
-    const videos = Array.from(document.querySelectorAll("video"));
+    const docs = ns.getQuizDocuments ? ns.getQuizDocuments() : [document];
+    const videos = docs.flatMap((d) =>
+      ns.queryAllDeep ? ns.queryAllDeep(d, "video") : Array.from(d.querySelectorAll("video"))
+    );
     if (videos.length === 0) return null;
     const visibleWithDuration = videos.find(
       (v) => ns.isVisible(v) && Number.isFinite(v.duration) && v.duration > 0

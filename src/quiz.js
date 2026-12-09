@@ -485,7 +485,7 @@
       if (!st.quizFinishedOnItem) {
         const startBtn = ns.findQuizButton(
           ["quiz-start-button", "resume-quiz-button", "start-or-resume-quiz"],
-          /\b(Start quiz|Resume quiz|Begin test|Start test|Continue quiz)\b/i
+          /\b(Start quiz|Resume quiz|Begin test|Start test|Resume test|Continue quiz|Continue test)\b/i
         );
         if (
           startBtn &&
@@ -494,6 +494,37 @@
           st.quizActionAt = now;
           startBtn.click();
           ns.updateStatus("Starting quiz...");
+          return;
+        }
+
+        // Practice Test intro screen ("Choose test mode to begin test"): pick Exam mode automatically
+        const examModeBtn =
+          ns.findQuizButton(["exam-mode-button", "exam-mode"], /^Exam mode\b/i) ||
+          (() => {
+            const scopeRoot = ns.getQuizScopeRoot(document);
+            const candidates = ns.queryAllDeep(
+              scopeRoot,
+              'button, a, [role="button"], [tabindex="0"], [data-purpose*="exam"]'
+            );
+            return (
+              candidates.find((el) => {
+                if (ns.isInsideSidebarOrHud(el) || !ns.isButtonEnabled(el)) return false;
+                const txt = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+                return (
+                  txt.length > 0 &&
+                  txt.length < 300 &&
+                  (/^Exam mode\b/i.test(txt) ||
+                    (/\bExam mode\b/i.test(txt) && !/\bPractice mode\b/i.test(txt)))
+                );
+              }) || null
+            );
+          })();
+
+        if (examModeBtn) {
+          st.quizActionAt = now;
+          examModeBtn.scrollIntoView({ block: "center" });
+          examModeBtn.click();
+          ns.updateStatus("Selecting Exam mode...");
           return;
         }
       }

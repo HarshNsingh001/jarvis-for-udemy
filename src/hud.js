@@ -40,7 +40,13 @@
   };
 
   ns.ensureHud = function ensureHud() {
-    if (ns.state.hudHost || !document.body) return;
+    if (ns.state.hudHost && document.body && document.body.contains(ns.state.hudHost)) return;
+    if (!document.body) return;
+
+    // Remove any orphaned HUDs from previous extension reloads so buttons never get blocked
+    document
+      .querySelectorAll("#jarvis-udemy-hud, #udemy-auto-completer-hud")
+      .forEach((el) => el.remove());
 
     const host = document.createElement("div");
     host.id = "jarvis-udemy-hud";
@@ -130,19 +136,29 @@
     hudToggleBtn = shadow.getElementById("toggleBtn");
     hudSkipBtn = shadow.getElementById("skipBtn");
 
-    hudToggleBtn.addEventListener("click", () => {
+    hudToggleBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const nextEnabled = !ns.settings.enabled;
+      ns.settings.enabled = nextEnabled;
+      ns.settings.lastStatus = nextEnabled ? "Started automation..." : "Paused by user";
       if (nextEnabled) {
         ns.state.navAttemptCounts.clear();
         ns.resetItemState();
+      } else {
+        ns.state.quizAiPending = false;
+        ns.state.quizAiPendingSince = 0;
       }
+      ns.renderHudState();
       ns.safeStorageSet({
         enabled: nextEnabled,
-        lastStatus: nextEnabled ? "Started automation..." : "Paused by user"
+        lastStatus: ns.settings.lastStatus
       });
     });
 
-    hudSkipBtn.addEventListener("click", () => {
+    hudSkipBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       ns.advanceToNextItem("Manual skip");
     });
 

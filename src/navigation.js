@@ -64,7 +64,11 @@
     const cb = itemEl.querySelector('input[type="checkbox"]');
     if (cb) return Boolean(cb.checked);
     const ariaChecked = itemEl.querySelector('[role="checkbox"][aria-checked="true"]');
-    return Boolean(ariaChecked);
+    if (ariaChecked) return true;
+    const svgCompleted = itemEl.querySelector(
+      '[data-purpose*="completed"], svg[aria-label*="completed" i], [aria-label*="completed" i]'
+    );
+    return Boolean(svgCompleted);
   };
 
   ns.toggleItemCompletedCheckbox = function toggleItemCompletedCheckbox(itemEl) {
@@ -108,7 +112,22 @@
 
   ns.getCurrentSidebarItem = function getCurrentSidebarItem() {
     const items = ns.getSidebarItems();
-    return items.find((el) => ns.isItemCurrent(el)) || null;
+    const direct = items.find((el) => ns.isItemCurrent(el));
+    if (direct) return direct;
+
+    // Fallback: match active lecture heading on page against sidebar item title
+    const heading = document.querySelector(
+      '[data-purpose="lecture-title"], [class*="lecture-view--title"], main h1, h1'
+    );
+    const headingTxt = heading
+      ? (heading.innerText || heading.textContent || "").replace(/\s+/g, " ").trim().toLowerCase()
+      : "";
+    if (headingTxt && headingTxt.length > 3) {
+      return (
+        items.find((el) => ns.getItemTitle(el).toLowerCase().includes(headingTxt)) || null
+      );
+    }
+    return null;
   };
 
   ns.shouldPreSkipSidebarItem = function shouldPreSkipSidebarItem(itemEl) {

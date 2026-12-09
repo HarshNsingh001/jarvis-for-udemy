@@ -38,24 +38,49 @@
     );
   }
 
+  function completeAndAdvance(reason) {
+    const st = ns.state;
+    if (!st.articleCounted) {
+      st.articleCounted = true;
+      ns.incrementStat("articles");
+    }
+    ns.advanceToNextItem(reason);
+  }
+
   /**
    * Handles Article / Reading lectures by scrolling, waiting for Udemy's auto-tick,
-   * explicitly marking complete if needed, and advancing only once completion is confirmed.
+   * explicitly marking complete if needed, and advancing as soon as the tick is verified.
    */
   ns.handleArticleLecture = function handleArticleLecture() {
     const now = Date.now();
     const st = ns.state;
     const elapsed = now - st.itemEnteredAt;
 
-    if (elapsed < 2500) {
+    // If a video player container is currently mounting, wait before treating as an article
+    const hasVideoPlayerShell = Boolean(
+      document.querySelector(
+        '[data-purpose*="video-player"], [class*="video-player--"], .shaka-video-container'
+      )
+    );
+    if (hasVideoPlayerShell && elapsed < 6500) {
+      ns.updateStatus("Waiting for video player...");
+      return;
+    }
+
+    if (elapsed < 2200) {
       ns.updateStatus("Loading lecture content...");
       return;
     }
 
     const currentItem = ns.getCurrentSidebarItem();
 
-    if (ns.settings.skipCompleted && currentItem && ns.isItemCompleted(currentItem)) {
-      ns.advanceToNextItem("Article already completed");
+    // Advance immediately once the sidebar item is ticked (either already or by Udemy auto-tick)
+    if (currentItem && ns.isItemCompleted(currentItem)) {
+      if (ns.settings.skipCompleted && st.articleScrollStep === 0 && !st.articleCompleteClicked) {
+        ns.advanceToNextItem("Article already completed");
+      } else {
+        completeAndAdvance("Article completed");
+      }
       return;
     }
 
@@ -64,7 +89,7 @@
       return;
     }
 
-    // Step 1: Scroll reading container progressively so Udemy records read progress
+    // Step 1: Scroll reading container down so scroll-based completion fires
     if (st.articleScrollStep < 2) {
       const scroller = findArticleScrollContainer();
       if (scroller && scroller.scrollHeight > scroller.clientHeight) {
@@ -79,45 +104,34 @@
       return;
     }
 
-    // Step 2: If sidebar confirms completion tick, count and advance
-    if (currentItem && ns.isItemCompleted(currentItem)) {
-      if (!st.articleCounted) {
-        st.articleCounted = true;
-        ns.incrementStat("articles");
-      }
-      ns.advanceToNextItem("Article completed");
-      return;
-    }
-
-    // Step 3: Wait up to ~6s for Udemy to auto-mark complete; then click Mark Complete / checkbox
-    if (elapsed < 6000) {
+    // Step 2: Wait briefly (~5.5s total) for Udemy to auto-mark complete
+    if (elapsed < 5500) {
       ns.updateStatus("Waiting for article tick...");
       return;
     }
 
+    // Step 3: Trigger "Mark as complete" button or sidebar checkbox once
     if (!st.articleCompleteClicked) {
+      st.articleCompleteClicked = true;
+      st.articleMarkedAt = now;
+
       const markBtn = findMarkAsCompleteButton();
       if (markBtn) {
-        st.articleCompleteClicked = true;
         markBtn.click();
-        ns.updateStatus("Marked article complete, verifying...");
+        ns.updateStatus("Marked article complete...");
         return;
       }
 
       if (currentItem && ns.toggleItemCompletedCheckbox(currentItem)) {
-        st.articleCompleteClicked = true;
         ns.updateStatus("Ticking article checkbox...");
         return;
       }
     }
 
-    // Step 4: Safety timeout after 22s if sidebar item could not be verified (e.g. collapsed section)
-    if (elapsed >= 22000) {
-      if (!st.articleCounted) {
-        st.articleCounted = true;
-        ns.incrementStat("articles");
-      }
-      ns.advanceToNextItem("Article done");
+    // Step 4: After marking complete, verify tick for up to 3.5s (or 14s total cap) then advance
+    const markedAge = st.articleMarkedAt ? now - st.articleMarkedAt : 0;
+    if ((st.articleCompleteClicked && markedAge >= 3500) || elapsed >= 14000) {
+      completeAndAdvance("Article completed");
       return;
     }
 

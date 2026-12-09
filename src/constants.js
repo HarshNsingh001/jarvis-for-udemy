@@ -49,6 +49,7 @@
     videoCounted: false,
     articleScrollStep: 0,
     articleCompleteClicked: false,
+    articleMarkedAt: 0,
     articleCounted: false,
     lastNavigationAt: 0,
     lastExpandedSectionAt: 0,
@@ -83,6 +84,7 @@
     st.videoCounted = false;
     st.articleScrollStep = 0;
     st.articleCompleteClicked = false;
+    st.articleMarkedAt = 0;
     st.articleCounted = false;
 
     st.quizActionAt = 0;

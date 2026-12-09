@@ -38,6 +38,10 @@
   function tick() {
     if (!ns.isContextValid()) {
       if (tickTimer) clearInterval(tickTimer);
+      if (ns.state.hudHost) {
+        ns.state.hudHost.remove();
+        ns.state.hudHost = null;
+      }
       return;
     }
 
