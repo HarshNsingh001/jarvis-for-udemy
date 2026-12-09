@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis for Udemy</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <div class="title-row">
+          <span class="dot" id="statusDot"></span>
+          <h1>Jarvis for Udemy</h1>
+          <span class="version-badge">v1.2.0</span>
+        </div>
+        <span class="tab-pill" id="tabBadge">Checking tab...</span>
+      </div>
+      <p class="subtitle" id="statusText">Paused</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-val" id="statVideos">0</span>
+        <span class="stat-lbl">Videos</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" id="statArticles">0</span>
+        <span class="stat-lbl">Articles</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" id="statQuizzes">0</span>
+        <span class="stat-lbl">Quizzes</span>
+      </div>
+      <button id="resetStatsBtn" class="mini-btn" type="button" title="Reset session counters">Reset</button>
+    </div>
+
+    <div class="controls">
+      <button id="toggleBtn" class="btn btn-primary" type="button">Start Automation</button>
+    </div>
+
+    <section class="settings">
+      <div class="setting-row">
+        <label for="bufferInput">Seek before end (sec)</label>
+        <input id="bufferInput" type="number" min="3" max="120" value="15" />
+      </div>
+
+      <div class="setting-row">
+        <label for="quizMode">Quiz Mode</label>
+        <select id="quizMode">
+          <option value="ai">AI Solver (Gemini)</option>
+          <option value="trial">Trial &amp; Error (No API)</option>
+          <option value="skip">Skip Quizzes</option>
+        </select>
+      </div>
+
+      <div id="aiConfigBox" class="ai-box">
+        <div class="setting-row">
+          <label for="geminiModel">Model</label>
+          <select id="geminiModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+        </div>
+
+        <div class="label-row">
+          <label class="field-label" for="geminiApiKey">Gemini API Key (stored locally)</label>
+          <a
+            class="help-link"
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Get free key</a>
+        </div>
+        <div class="key-row">
+          <input
+            id="geminiApiKey"
+            type="password"
+            placeholder="AIza..."
+            autocomplete="off"
+          />
+          <button id="toggleKeyBtn" class="mini-btn" type="button">Show</button>
+          <button id="testKeyBtn" class="mini-btn" type="button">Test</button>
+        </div>
+        <div id="keyStatus" class="key-status"></div>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="autoCompleteArticles" type="checkbox" checked />
+        <span>Auto-complete Articles (wait for tick)</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input id="skipLab" type="checkbox" checked />
+        <span>Skip Labs &amp; Coding Exercises</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input id="skipCompleted" type="checkbox" />
+        <span>Skip already-completed items</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input id="showHud" type="checkbox" checked />
+        <span>Show floating control box on page</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input id="debugMode" type="checkbox" />
+        <span>Show debug diagnostics</span>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span id="lastAction">Open any Udemy course lecture to begin.</span>
+      <button id="resetDefaultsBtn" class="link-btn" type="button">Reset settings</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
